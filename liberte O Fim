@@ -108,7 +108,7 @@ def pid(cm,velocidade = 500):
 
 def mover(cm, velocidade=1000):
 
-    graus_de_movimento = int((360 / CIRCUNFERENCIA_RODA) * cm)
+    graus_de_movimento = int((cm / CIRCUNFERENCIA_RODA) * 360)
     motor_esquerdo.run_angle(velocidade,graus_de_movimento,then=Stop.HOLD,wait=False)
     motor_direito.run_angle(velocidade,graus_de_movimento,then=Stop.HOLD,wait=True)
 
@@ -283,7 +283,22 @@ def giropivo(angulo_alvo):
         motor_esquerdo.dc(potencia_esquerda)
         wait(10)
     motor_esquerdo.stop()
-    motor_direito.stop()   
+    motor_direito.stop()  
+
+def move(cm,vel):
+    erro_anterior = 1
+    while True:
+        motor_direito.reset_angle(0)
+        motor_esquerdo.reset_angle(0)
+        k = 0.75
+        ada,aea = motor_direito.angle(),motor_esquerdo.angle()
+        erro = ada - aea
+        correcao = int(50 - k * erro)
+        correcao = max(-vel, min(vel,correcao))
+        print(correcao)     
+        motor_direito.dc(cm + correcao)
+        motor_esquerdo.dc(cm - correcao)
+
     
 # =========================================
 # ESPERAR
@@ -307,7 +322,6 @@ def M2G(graus, velocidade=360):
 
 def main():
     escolha = hub_menu("1", "2","3","4","5","6","7","8","9")
-    print(escolha)
 
     if escolha == "1":
         mover_garra1G(140, 3000)
@@ -328,7 +342,7 @@ def main():
         mover_garra2P(100, 90)
         giro(-55)
         esperar(0.2)
-        mover(41,3000)
+        mover(38,3000)
         giro(-40)
         mover_garra1G(-100, 3000)
         mover(11,3000)
@@ -346,97 +360,93 @@ def main():
 
     elif escolha == "3":
         M2G(-100, 10000)
-        mover(80,750)
-        M2G(40, 10000)
-        mover(3.5)
-        M2G (450, 1000)
+        mover(80,450)
+        M2G(40, 100)
+        mover(6.5)
+        M2G (450, 100)
         mover(-2)
         mover (-80, 10000)
         giro(90, 100000)
-        mover(-8,10000)
+        mover(-15,10000)
        
 
         
 
     elif escolha == "4":
         M2G(-190,1000)
-        mover(74,9999)  # Não mexer nem se o menino do 67 pedir
-        giro(-60, 600)
+        mover(76,9999)  # Não mexer nem se o menino do 67 pedir
+        giro(-70, 600)
         mover(7.5, 800)
         giro(-99, 9999)
         giro(90, 500)
         esperar(0.2)
-        mover(-16.85)
+        mover(-15.75)
         giro(-90, 1000)
         mover(-15)
         mover(55,650)
         giro(-90)
         mover(-10, 9999999)
         mover(8)
-        giro(85)
+        giro(82)
         mover_garra1G(-140,100)
         mover(18,300)
-        mover_garra1G(90,99999)
+        mover_garra1G(140,99999)
         mover(-2, 500)
         mover_garra1G(50,1000)
-        mover(-7.5, 200)
+        mover(-6.5, 200)
         mover_garra1G(-70,100)
         mover(-7)
         giro(45)
-        mover_garra1G (90, 9999999)
+        mover_garra1G (120, 9999999)
         mover(38)
         giro(45)
         mover(20)
         giro(-90)
-        mover (-7)
+        mover (-10)
         giro(-90)
-        mover(-10,100)
-        giro(-40)
-        mover(-8.5, 100)
-        mover(6.5)
+        giro(-30)
+        mover(-24,200)
+        mover(7)
+        giro(83)
+        mover(-24.5, 1000)
+        mover(5)
         giro(90)
-        mover(-22,800)
-        mover(6.5)
-        mover_garra1G(-10,100)
-        giro(130)
-        mover_garra1G(-170, 100)
-        mover(34.5,5000)
-        mover_garra1G(110, 1000)
-        mover(-25)
-        giro(-90,1000)
-        mover_garra1G(90,1000)
-        mover_garra2P(180,1000)
-        mover(-4)
-        mover_garra2P(-180,1000)
-        esperar(0.2)
-        mover(-50)
-        mover_garra1G(55,1000)
+        giro(90)
+        mover_garra1G(80,1000)
+        mover(-34.5,5000)
+        giro(-90)
+        mover_garra2P(120,500)
+        mover(5)
+        mover_garra2P(-10,500)
+        mover(-5)
+        mover_garra2P(10)
+        mover(-40)
     elif escolha == "5":
-        mover_garra2P(-150, 50)
+        mover_garra2P(-130, 50)
         mover(45, 800)
         giro(62, 400)
         mover(3, 800)
         mover_garra1G(70, 1000)
         giro(-5)
-        mover(-5, 800)
-        giro(-70)
-        mover(-20, 800)
-        mover_garra1G(100,100)
-        mover(9)
-        giro(40, 600)
-        mover_garra2P(135, 10000)
-        mover(10, 200)
-        mover_garra2P(-70, 1000)
-        mover(-10, 100)
-        giro(60, 50)
-        mover_garra2P(170, 1000)
-        mover(-6)
-        giro(-120)
-        mover(-40)
+        mover(-7, 800)
+        giro(-58,1000)
+        mover(-25, 400)
+        giro(5)
+        mover(15,300)
+        giro(22)
+        mover_garra2P(100, 1000)
+        mover(7.75, 400)
+        mover_garra2P(-70, 100)
+        mover(-13, 100)
+        giro(25)
+        mover_garra2P(60,10)
+        mover(-30)
+        giro(-90)
+        mover(-27)
 
     elif escolha == "6":
         mover_garra2P(-130, 720)
-        mover(71, 700)
+        mover(75, 700)
         giro(38, 200)
         mover(5)
         mover_garra1G(-420, 100)
@@ -477,35 +487,8 @@ def main():
         mover(60)
 
     elif escolha == "9":
-        mover_garra1G (120,800)
-        mover_garra2P (-120, 800)
+        move(50,100)
 
-    cronometro2 = StopWatch()
-    voltage = hub.battery.voltage()
-
-    min_voltage = 6500
-    max_voltage = 8400
-
-
-    battery_percent = (voltage - min_voltage) * 100 / (max_voltage - min_voltage)
-    battery_percent = max(0, min(100, battery_percent))  # 0〜100% 
-
-    print(f"volt: {voltage} mV")
-    print(f"Battery level: {battery_percent:.1f}%")
-
-    for i in range(10000):
-        wait(60000)    
-        battery_percent = (voltage - min_voltage) * 100 / (max_voltage - min_voltage)
-        battery_percent = max(0, min(100, battery_percent)) 
-        print(f"volt: {voltage} mV")
-        print(f"Battery level: {battery_percent:.1f}%")
-
-    
-
-    
-
-    
 
 
 main()
-
