@@ -1,8 +1,9 @@
+
 from pybricks.hubs import PrimeHub
 from pybricks.pupdevices import Motor
-from pybricks.parameters import Port, Direction,Stop
+from pybricks.parameters import Port, Direction, Stop
 from pybricks.robotics import DriveBase
-from pybricks.tools import wait,StopWatch,hub_menu
+from pybricks.tools import wait, StopWatch, hub_menu
 
 hub = PrimeHub()
 motor_esquerdo = Motor(Port.C, Direction.COUNTERCLOCKWISE)
@@ -10,7 +11,7 @@ motor_direito = Motor(Port.D)
 garra1 = Motor(Port.E)
 garra2 = Motor(Port.A)
 cronometro = StopWatch()
-trava_tempo = StopWatch() 
+trava_tempo = StopWatch()
 
 RODA_DIAMETRO = 5.1
 DISTANCIA_EIXOS = 12
@@ -19,6 +20,7 @@ CIRCUNFERENCIA_RODA = 16.022
 KD = 1.1
 KP = 6.70
 K_LINE = 1.1
+
 robo = DriveBase(
     garra2,
     garra1,
@@ -26,13 +28,13 @@ robo = DriveBase(
     DISTANCIA_EIXOS
 )
 
+
 # =========================================
 # GARRA 1
 # =========================================
 
 def mover_garra1G(graus, velocidade):
     velocidade = max(-1000, min(1000, int(velocidade * 10)))
-
 
     garra1.run_angle(
         velocidade,
@@ -45,7 +47,7 @@ def mover_garra1G(graus, velocidade):
 # GARRA 2
 # =========================================
 
-def mover_garra2P(graus, velocidade = 1000):
+def mover_garra2P(graus, velocidade=1000):
     velocidade = max(-1000, min(1000, int(velocidade * 10)))
 
     garra2.run_angle(
@@ -59,49 +61,50 @@ def mover_garra2P(graus, velocidade = 1000):
 # MOVIMENTO RETO COM CORREÇÃO DO IMU
 # =========================================
 
-def pid(cm,velocidade = 500):
+def p_only(cm, velocidade=600):
+   cm = (cm/ CIRCUNFERENCIA_RODA) *360 
+   motor_direito.reset_angle(0)
+   motor_esquerdo.reset_angle(0)
+   erro_anterior = 0
+   n = 0
+   erro_medio = 0
+   correcao_media = 0
+   while True:
+      k =0.2
+      kd = 1.1
+      ada = motor_direito.angle()
+      aea = motor_esquerdo.angle()
 
-    if cm > 0:
-        direcao = 1
-    else:
-        direcao = -1
-    angulo_inicial = int(hub.imu.heading())
-    velocidade_base = velocidade * direcao
-    graus_alvo = int((cm / CIRCUNFERENCIA_RODA) * 360)
+      erro = ada - aea
+      media = (ada + aea)/2
+      if media >= abs(cm):
+        break
+      derivativo= erro - erro_anterior
+      correcao = (k * erro) + (kd * derivativo)
+      erro_anterior = erro
+      vel_dir = velocidade - correcao
+      vel_esq = velocidade + correcao
+      vel_dir = max(-1000, min(1000, vel_dir))
+      vel_esq = max(-1000, min(1000, vel_esq))
+      motor_direito.run(vel_dir)
+      motor_esquerdo.run(vel_esq)
+      erro_medio= erro_medio + erro
+      correcao_media = correcao_media + correcao
+      n = n +1
+      
+
+      wait(5)
+
+   motor_direito.hold()
+   motor_esquerdo.hold()
+   erro_medio = erro_medio/n
+   correcao_media = correcao_media /n
+   print("erro = {}".format(erro_medio))
+   print("correcao = {}".format(correcao_media))
 
 
-    while min((abs(motor_esquerdo.angle()) , abs(motor_direito.angle())))  < abs(graus_alvo):
+   
 
-            erro = angulo_inicial - int(hub.imu.heading()) 
-            if erro > 180:
-                erro = erro - 360
-            elif erro < -180:
-                erro = erro + 360
-
-            correcao = K_LINE * erro
-            correcao = correcao * direcao
-
-            esquerda = int(velocidade_base - correcao)
-            direita = int(velocidade_base + correcao)
-
-            esquerda = max(-1500, min(1500, esquerda))
-            direita = max(-1500, min(1500, direita))
-            
-            motor_esquerdo.run(esquerda)
-            motor_direito.run(direita)
-            erro = angulo_inicial - int(hub.imu.heading())
-            esquerda = esquerda - erro *2 
-            direita = direita + erro  
-            motor_esquerdo.run(esquerda/2)
-            motor_direito.run(direita/2)
-            
-
-
-
-            wait(10)
-
-    motor_esquerdo.stop()
-    motor_direito.stop()
 # =========================================
 # MOVER EM CENTÍMETROS
 # =========================================
@@ -109,211 +112,348 @@ def pid(cm,velocidade = 500):
 def mover(cm, velocidade=1000):
 
     graus_de_movimento = int((cm / CIRCUNFERENCIA_RODA) * 360)
-    motor_esquerdo.run_angle(velocidade,graus_de_movimento,then=Stop.HOLD,wait=False)
-    motor_direito.run_angle(velocidade,graus_de_movimento,then=Stop.HOLD,wait=True)
+
+    motor_esquerdo.run_angle(
+        velocidade,
+        graus_de_movimento,
+        then=Stop.HOLD,
+        wait=False
+    )
+
+    motor_direito.run_angle(
+        velocidade,
+        graus_de_movimento,
+        then=Stop.HOLD,
+        wait=True
+    )
+
 
 def mover2(cm):
-    robo.straight(cm *10)
+    robo.straight(cm * 10)
+
 
 # =========================================
 # GIRO
 # =========================================
 
-
-
-    
-    
-
-
 def giro(angulo_alvo, velocidade_maxima=720):
     cronometro.reset()
     trava_tempo.reset()
     erro_anterior = 0
-    
+
     hub.imu.reset_heading(0)
     esperar(0.1)
-    
+
     KD = 0.5
-    
-   
+
     while True:
         angulo_atual = hub.imu.heading()
         erro = angulo_alvo - angulo_atual
-        
+
         if erro > 180:
             erro -= 360
         elif erro < -180:
             erro += 360
-            
-        
+
         if abs(erro) < 1.5 or trava_tempo.time() > 1200:
             break
-            
+
         dt = cronometro.time() / 1000.0
+
         if dt == 0:
             dt = 0.0001
+
         cronometro.reset()
-        
+
         derivativo = (erro - erro_anterior) / dt
         erro_anterior = erro
-        
+
         kp_dinamico = abs(angulo_atual) * 0.1 + 2.0
         correcao = (kp_dinamico * erro) + (KD * derivativo)
-        correcao = max(-velocidade_maxima, min(velocidade_maxima, correcao))
-        
+
+        correcao = max(
+            -velocidade_maxima,
+            min(velocidade_maxima, correcao)
+        )
+
         motor_esquerdo.run(correcao)
         motor_direito.run(-correcao)
-        
+
         wait(10)
-        
+
     motor_esquerdo.stop()
     motor_direito.stop()
     wait(50)
-    
-   
+
     cronometro_ajuste = StopWatch()
-    
+
     while True:
         angulo_atual = hub.imu.heading()
         erro = angulo_alvo - angulo_atual
-        
-        
+
         if abs(erro) < 0.15 or cronometro_ajuste.time() > 1000:
             break
-            
-        
+
         velocidade_ajuste = erro * 5.5
-        
-        
+
         if velocidade_ajuste > 0:
             velocidade_ajuste = max(15, min(40, velocidade_ajuste))
         else:
             velocidade_ajuste = min(-15, max(-40, velocidade_ajuste))
-            
-        
+
         motor_esquerdo.run(velocidade_ajuste)
         motor_direito.run(-velocidade_ajuste)
-        
+
         wait(5)
-        
-    
+
     motor_esquerdo.stop()
     motor_direito.stop()
-    
-    angulo_final_real = hub.imu.heading()
-    print('[MUNDO FÍSICO]: Giro finalizado.')
-    print('Ângulo Atual: {}° + Erro Remanescente: {}° = Total: {}°'.format(
-        angulo_final_real, 
-        (angulo_alvo - angulo_final_real), 
-        angulo_final_real + (angulo_alvo - angulo_final_real)
-    ))
 
-def giro2(angulo_alvo,velocidade_maxima = 100):
+    angulo_final_real = hub.imu.heading()
+
+   
+
+
+# =========================================
+# NOVO GIRO PID
+# LÊ O ÂNGULO ATUAL DO IMU
+# =========================================
+
+
+
+        
+# =========================================
+# GIRO 2
+# =========================================
+
+def giro2(angulo_alvo, velocidade_maxima=100):
     cronometro.reset()
     erro_anterior = 0
-    
+
     hub.imu.reset_heading(0)
     esperar(0.1)
-    
+
     KD = 0.5
-    
-   
+
     while True:
         angulo_atual = hub.imu.heading()
         erro = angulo_alvo - angulo_atual
-        
+
         if erro > 180:
             erro -= 360
         elif erro < -180:
             erro += 360
-            
-        
+
         if abs(erro) < 1.5 or cronometro.time() > 1200:
             break
-            
+
         dt = cronometro.time() / 1000.0
+
         if dt == 0:
             dt = 0.0001
+
         cronometro.reset()
-        
+
         derivativo = (erro - erro_anterior) / dt
         erro_anterior = erro
-        
+
         kp_dinamico = abs(angulo_atual) * 0.2 + 2.0
         correcao = (kp_dinamico * erro) + (KD * derivativo)
-        correcao = max(-velocidade_maxima, min(velocidade_maxima, correcao))
-        
+
+        correcao = max(
+            -velocidade_maxima,
+            min(velocidade_maxima, correcao)
+        )
+
         motor_esquerdo.run(correcao)
         motor_direito.run(-correcao)
-        
+
         wait(10)
-        
+
     motor_esquerdo.stop()
     motor_direito.stop()
     wait(50)
-    
-    
-    angulo_final_real = hub.imu.heading()
-    print('[MUNDO FÍSICO]: Giro finalizado.')
-    print('Ângulo Atual: {}° + Erro Remanescente: {}° = Total: {}°'.format(
-        angulo_final_real, 
-        (angulo_alvo - angulo_final_real), 
-        angulo_final_real + (angulo_alvo - angulo_final_real)
-    ))
 
-def giropivo(angulo_alvo):
+    angulo_final_real = hub.imu.heading()
+
+    
+
+
+# =========================================
+# GIRO PIVÔ
+# =========================================
+
+def giropivo(angulo_alvo, velocidade_max):
     cronometro.reset()
     trava_tempo.reset()
     erro_anterior = 0
+
     hub.imu.reset_heading(0)
+
     while True:
         angulo_atual = hub.imu.heading()
         erro = angulo_alvo - angulo_atual
+
         if abs(erro) < 0.5 or trava_tempo.time() > 1000:
             break
+
         dt = cronometro.time() / 1000.0
+
         if dt == 0:
             dt = 0.0001
+
         cronometro.reset()
-        derivativo = (erro - erro_anterior) /dt 
+
+        derivativo = (erro - erro_anterior) / dt
         erro_anterior = erro
+
         correcao = (KP * erro) + (KD * derivativo)
-        correcao = max(-100, min(100,correcao))
+        correcao = max(-400, min(400, correcao))
+
         potencia_esquerda = correcao
-        motor_esquerdo.dc(potencia_esquerda)
+        motor_direito.dc(potencia_esquerda)
+
         wait(10)
+
     motor_esquerdo.stop()
-    motor_direito.stop()  
+    motor_direito.stop()
 
-def move(cm,vel):
-    erro_anterior = 1
-    while True:
-        motor_direito.reset_angle(0)
-        motor_esquerdo.reset_angle(0)
-        k = 0.75
-        ada,aea = motor_direito.angle(),motor_esquerdo.angle()
-        erro = ada - aea
-        correcao = int(50 - k * erro)
-        correcao = max(-vel, min(vel,correcao))
-        print(correcao)     
-        motor_direito.dc(cm + correcao)
-        motor_esquerdo.dc(cm - correcao)
 
-    
+# =========================================
+# Mario, n sei quem é
+# =========================================
+def Mario_music():
+        
+    hub.speaker.volume(100)
+
+    TEMPO = 200
+    SEMIBREVE = 60000 * 4 // TEMPO
+
+
+
+    melody = [
+        (659,8),(659,8),(0,8),(659,8),(0,8),(523,8),(659,8),
+        (784,4),(0,4),(392,8),(0,4),
+        (523,-4),(392,8),(0,4),(330,-4),
+        (440,4),(494,4),(466,8),(440,4),
+        (392,-8),(659,-8),(784,-8),(880,4),(698,8),(784,8),
+        (0,8),(659,4),(523,8),(587,8),(494,-4),
+
+        (523,-4),(392,8),(0,4),(330,-4),
+        (440,4),(494,4),(466,8),(440,4),
+        (392,-8),(659,-8),(784,-8),(880,4),(698,8),(784,8),
+        (0,8),(659,4),(523,8),(587,8),(494,-4),
+
+        (0,4),(784,8),(740,8),(698,8),(622,4),(659,8),
+        (0,8),(415,8),(440,8),(262,8),(0,8),(440,8),
+        (523,8),(587,8),(0,4),(622,4),(0,8),(587,-4),
+        (523,2),(0,2),
+
+        (0,4),(784,8),(740,8),(698,8),(622,4),(659,8),
+        (0,8),(415,8),(440,8),(262,8),(0,8),(440,8),
+        (523,8),(587,8),(0,4),(622,4),(0,8),(587,-4),
+        (523,2),(0,2),
+
+        (523,8),(523,4),(523,8),(0,8),(523,8),(587,4),
+        (659,8),(523,4),(440,8),(392,2),
+
+        (523,8),(523,4),(523,8),(0,8),(523,8),(587,8),(659,8),
+        (0,1),
+
+        (523,8),(523,4),(523,8),(0,8),(523,8),(587,4),
+        (659,8),(523,4),(440,8),(392,2),
+
+        (659,8),(659,8),(0,8),(659,8),(0,8),(523,8),(659,4),
+        (784,4),(0,4),(392,4),(0,4),
+
+        (523,-4),(392,8),(0,4),(330,-4),
+        (440,4),(494,4),(466,8),(440,4),
+        (392,-8),(659,-8),(784,-8),(880,4),(698,8),(784,8),
+        (0,8),(659,4),(523,8),(587,8),(494,-4),
+
+        (523,-4),(392,8),(0,4),(330,-4),
+        (440,4),(494,4),(466,8),(440,4),
+        (392,-8),(659,-8),(784,-8),(880,4),(698,8),(784,8),
+        (0,8),(659,4),(523,8),(587,8),(494,-4),
+
+        (659,8),(523,4),(392,8),(0,4),(415,4),
+        (440,8),(698,4),(698,8),(440,2),
+        (587,-8),(880,-8),(880,-8),(880,-8),(784,-8),(698,-8),
+
+        (659,8),(523,4),(440,8),(392,2),
+        (659,8),(523,4),(392,8),(0,4),(415,4),
+        (440,8),(698,4),(698,8),(440,2),
+        (494,8),(698,4),(698,8),(698,-8),(659,-8),(587,-8),
+        (523,8),(330,4),(330,8),(262,2),
+
+        (659,8),(523,4),(392,8),(0,4),(415,4),
+        (440,8),(698,4),(698,8),(440,2),
+        (587,-8),(880,-8),(880,-8),(880,-8),(784,-8),(698,-8),
+
+        (659,8),(523,4),(440,8),(392,2),
+        (659,8),(523,4),(392,8),(0,4),(415,4),
+        (440,8),(698,4),(698,8),(440,2),
+        (494,8),(698,4),(698,8),(698,-8),(659,-8),(587,-8),
+        (523,8),(330,4),(330,8),(262,2),
+
+        (523,8),(523,4),(523,8),(0,8),(523,8),(587,8),(659,8),
+        (0,1),
+
+        (523,8),(523,4),(523,8),(0,8),(523,8),(587,4),
+        (659,8),(523,4),(440,8),(392,2),
+
+        (659,8),(659,8),(0,8),(659,8),(0,8),(523,8),(659,4),
+        (784,4),(0,4),(392,4),(0,4),
+
+        (659,8),(523,4),(392,8),(0,4),(415,4),
+        (440,8),(698,4),(698,8),(440,2),
+        (587,-8),(880,-8),(880,-8),(880,-8),(784,-8),(698,-8),
+
+        (659,8),(523,4),(440,8),(392,2),
+        (659,8),(523,4),(392,8),(0,4),(415,4),
+        (440,8),(698,4),(698,8),(440,2),
+        (494,8),(698,4),(698,8),(698,-8),(659,-8),(587,-8),
+        (523,8),(330,4),(330,8),(262,2),
+
+        (523,-4),(392,-4),(330,4),
+        (440,-8),(494,-8),(440,-8),(415,-8),(466,-8),(415,-8),
+        (392,8),(294,8),(330,-2)
+        ]
+
+
+    for frequency, divider in melody:
+
+        if divider > 0:
+            duration = SEMIBREVE // divider
+        else:
+            duration = int((SEMIBREVE // abs(divider)) * 1.5)
+
+        if frequency == 0:
+            wait(duration)
+        else:
+            hub.speaker.beep(frequency, int(duration * 0.9))
+            wait(int(duration * 0.1))
+
+    print("Música finalizada!")
+
+
+
+
+
 # =========================================
 # ESPERAR
 # =========================================
 
 def esperar(segundos):
     wait(int(segundos * 1000))
-    
+
 
 # =========================================
-# Mover 2 garras
+# MOVER 2 GARRAS
 # =========================================
+
 def M2G(graus, velocidade=360):
-    robo.turn(graus) 
-    
+    robo.turn(graus)
 
 
 # =========================================
@@ -321,149 +461,138 @@ def M2G(graus, velocidade=360):
 # =========================================
 
 def main():
-    escolha = hub_menu("1", "2","3","4","5","6","7","8","9")
 
+    escolha = hub_menu("1", "2", "3", "4", "5", "6", "7", "8", "9")
     if escolha == "1":
         mover_garra1G(140, 10000)
-        mover(48.5,1000)
+        mover(48.5, 10000)
         mover_garra2P(-140, 10000)
-        mover(-1.5,3000)
-        mover_garra2P(-170, 100)
-        mover(-2,200)
-        mover_garra2P(-76,100)
-        mover(-10,300)
-        mover_garra2P(100, 90)
-        giro(-55, 3000)
+        mover(-1.5, 30000)
+        mover_garra2P (-67)
+        mover (-1.5)
+        mover_garra2P (-30)
+        mover(-10)
+        mover_garra2P(67)
+        giro(-70, 30000)
         esperar(0.2)
-        mover(39,3000)
-        giro(-35,3000)
-        mover_garra1G(-105, 3000)
-        mover(11,3000)
-        mover_garra1G(38,3000)
-        mover(-10, 1200)
-        mover_garra1G(40,3000)
-        giro(54)
-        mover(-70,99999)
-
+        mover(37, 30000)
+        mover_garra1G(-95, 30000)
+        mover(6, 30000)
+        mover_garra1G(38, 30000)
+        mover(-10, 12000)
+        mover_garra1G(40, 30000)
+        giro(30,900000)
+        mover(-70, 99999)
 
     elif escolha == "2":
         esperar(0.7)
-        pid (27, 30000)
-        esperar(0.1)
-        mover(-35, 900)
+        mover(30, 30000) 
+        mover(-35, 90000)
 
     elif escolha == "3":
         M2G(-120, 10000)
-        mover(80,800)
-        M2G(60, 100)
-        mover(6.5)
-        M2G (50, 3000)
-        mover (4)
-        M2G (50)
-        mover(-4.5, 500)
-        M2G (350,3000)
-        mover(-2)
-        mover (-80, 10000)
-        giro(90, 100000)
-        mover(-15,10000)
-       
-
-        
+        p_only(74, 1000)
+        M2G(60, 10000)
+        mover(6.5,1000)
+        M2G(50, 30000)
+        mover(4,20000)
+        M2G(50)
+        mover(-1.4, 50000)
+        M2G(50, 30000)
+        mover (1,1000)
+        M2G(300, 1000)
+        M2G (-35, 1000) 
+        mover(-2,1000)
+        mover(-50, 10000)# sei que a velocidade para uma hora ,mas o muriliquido e bebezimho da velocidadi tão me enchendo o  saco  ai fiquei com raiva e me demito
+        giro(45, 1000)
+        mover(-40, 1000)
 
     elif escolha == "4":
-        M2G(-190,1000)
-        mover(76,9999)  # Não mexer nem se o menino do 67 pedir
+        M2G(-190, 1000)
+        mover(75, 9999)
         giro(-70, 600)
         mover(7.5, 800)
-        giro(-99, 9999)
+        giro(-90, 300)
         giro(90, 500)
         esperar(0.2)
         mover(-15.75)
         giro(-90, 1000)
-        mover(-5)
-        mover(56,550)
+        mover(-10)
+        mover(56, 550)
         giro(-90)
-        mover(-12, 9999999)
+        mover(-8, 9999999)
+        mover(1)
+        mover(-3,1000000)
         mover(8)
         giro(80)
-        mover_garra1G(-140,100)
-        mover(18,100)
-        mover_garra1G(170,99999)
+        mover_garra1G(-140, 100)
+        mover(16, 500)
+        mover_garra1G(170, 99999)
         mover(-2, 500)
-        mover_garra1G(50,1000)
+        mover_garra1G(50, 1000)
         mover(-6.5, 200)
-        mover_garra1G(-70,100)
-        mover(-7)
+        mover_garra1G(-70, 100)
+        mover(-9)
+        mover_garra1G (170, 1000)
+        giro(-125)
+        mover(-27, 5000)
         giro(45)
-        mover_garra1G (120, 9999999)
-        mover(38)
-        giro(45)
+        mover(-32)
+        giro(-33)
+        mover(-25,200)
+        mover(9)
+        giro(86)
+        mover(-22,500)
+        mover(18,1000)
+        giro(138)
+        mover_garra2P(180, 1000)
         mover(20)
-        giro(-90)
-        mover (-10)
-        giro(-90)
-        giro(-30)
-        mover(-17,200)
-        mover(9.5)
-        giro(-90)
-        giro(-30)
-        mover_garra1G(-170,1000)
-        mover(40,5000) 
-        mover_garra1G(120,10000)
-        giro (3, 1000)
-        giro (-13, 1000)
-        mover(-25)
-        mover_garra1G(90,1000)
-        giro(-90)
-        mover(-5)
-        mover_garra2P(180)
-        mover(5)
-        mover_garra2P(-120,1000000)
-        mover(-5)
-        giro(-90)
-        mover(-10)
-        giro(90)
-        mover(-55)
-
-    
+        giro(-110)
+        mover (-1, 500)
+        mover_garra2P(-120,1000)
+        mover(-10, 500)
+        mover_garra2P (20, 1000)
+        mover (-2)
+        mover_garra2P(-160, 1000)
+        mover (7, 900)
+        giro(73, 800)
+        mover_garra1G (-180, 1000)
+        mover (25, 800)
+        mover_garra1G (90, 1000)
+        giro (8, 1000)
+        giro (-8, 500)
+        mover (-20)
+        giro (60)
+        mover(50)
 
     elif escolha == "5":
         mover_garra2P(-130, 720)
         mover(67, 700)
         giro(38, 200)
-        mover(5)
+        mover(8)
         mover_garra1G(-420, 100)
         mover_garra1G(290, 1000)
         mover(-20)
         giro(-50, 1000)
         mover(-50, 1000)
 
-
     elif escolha == "6":
-        mover_garra2P(-120,1000)
-        mover(1.5)
-        giro(-55)
-        mover(57)
-        giro(130)
-        mover_garra1G(120)
-        giro(360)
-        mover(65)
-        mover_garra1G(167,1000)
-        mover_garra1G(-250)
-        mover(-10)
-        giro(-90)
-        mover(-10)
-        mover(10)
-        giro(-55)
-        mover(52)
-        giro(19.13)
-        mover(5)
-        mover_garra1G(-30,100)
-        giro(-12)
-        mover_garra1G(80, 10)
-        mover_garra1G(80, 10)
-        mover(-50)
+        mover_garra2P(-120, 1000)
+        mover(6.7, 9999)
+        giro(-67.5, 999)
+        mover(48, 999)
+        mover_garra2P (100,200)
+        mover (6, 9999)
+        mover_garra2P(-59,50)
+        mover_garra2P (40,50)
+        mover (-3, 1000)
+        giro (8, 99999)
+        mover (4, 200)
+        mover_garra2P (40,99999)
+        mover (-70,9999999)
 
+        
+        
     elif escolha == "7":
         mover(-59)
         mover_garra2P(-150, 30)
@@ -478,20 +607,21 @@ def main():
         mover_garra1G(70, 1000)
         giro(-5)
         mover(-7, 800)
-        giro(-58,1000)
+        giro(-58, 1000)
         mover(-25, 400)
         giro(5)
-        mover(15,300)
+        mover(15, 300)
         giro(22)
         mover_garra2P(100, 1000)
         mover(7.75, 400)
         mover_garra2P(-70, 100)
         mover(-13, 100)
         giro(25)
-        mover_garra2P(60,10)
+        mover_garra2P(60, 10)
         mover(-30)
         giro(-90)
         mover(-27)
 
-
+    elif escolha == "9":
+        p_only(50,300)
 main()
