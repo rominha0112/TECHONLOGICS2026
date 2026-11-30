@@ -145,6 +145,7 @@ def giro(angulo_alvo, velocidade_maxima=720):
     esperar(0.1)
 
     KD = 0.5
+    KP = 10
 
     while True:
         angulo_atual = hub.imu.heading()
@@ -168,18 +169,16 @@ def giro(angulo_alvo, velocidade_maxima=720):
         derivativo = (erro - erro_anterior) / dt
         erro_anterior = erro
 
-        kp_dinamico = abs(angulo_atual) * 0.1 + 2.0
-        correcao = (kp_dinamico * erro) + (KD * derivativo)
+        correcao = (KP * erro) + (KD * derivativo)
 
         correcao = max(
-            -velocidade_maxima,
-            min(velocidade_maxima, correcao)
+            -velocidade_maxima, min(velocidade_maxima, correcao)
         )
 
         motor_esquerdo.run(correcao)
         motor_direito.run(-correcao)
 
-        wait(10)
+        wait(3)
 
     motor_esquerdo.stop()
     motor_direito.stop()
@@ -191,20 +190,22 @@ def giro(angulo_alvo, velocidade_maxima=720):
         angulo_atual = hub.imu.heading()
         erro = angulo_alvo - angulo_atual
 
+        print(erro)
+
         if abs(erro) < 0.15 or cronometro_ajuste.time() > 1000:
             break
 
-        velocidade_ajuste = erro * 5.5
+        velocidade_ajuste = erro * 10
 
         if velocidade_ajuste > 0:
-            velocidade_ajuste = max(15, min(40, velocidade_ajuste))
+            velocidade_ajuste = max(30, min(40, velocidade_ajuste))
         else:
-            velocidade_ajuste = min(-15, max(-40, velocidade_ajuste))
+            velocidade_ajuste = min(-30, max(-40, velocidade_ajuste))
 
         motor_esquerdo.run(velocidade_ajuste)
         motor_direito.run(-velocidade_ajuste)
 
-        wait(5)
+        wait(3)
 
     motor_esquerdo.stop()
     motor_direito.stop()
@@ -622,4 +623,9 @@ def main():
     elif escolha == "9":
         p_only(10,1000)
         Mario_music()
+
+def teste():
+    giro(90)
+    giro(-90)
+
 main()
