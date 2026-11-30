@@ -1,0 +1,46 @@
+def p_only(cm, velocidade=600):
+ cm = (cm/ CIRCUNFERENCIA_RODA) *360 
+ motor_direito.reset_angle(0)
+ motor_esquerdo.reset_angle(0)
+ erro_anterior = 0
+ n = 0
+ erro_medio = 0
+ correcao_media = 0
+ integral = 0
+ passado = cronometro.time()
+ while True:
+ k =2.5
+ ki = 0.2
+ kd = 1.2
+ ada = motor_direito.angle() 
+ aea = motor_esquerdo.angle()
+ erro = ada - aea 
+ media = (ada + aea)/2
+ if media >= abs(cm):
+ break
+ dt = (cronometro.time() - passado)/1000
+ if dt == 0 : derivativo = 0
+ derivativo= (erro - erro_anterior)/dt
+ integral = integral +(dt * erro)
+ integral = max(-100, min(100, integral))
+ correcao = (k * erro) + (kd * derivativo) +(integral * ki)
+ erro_anterior = erro
+ vel_dir = velocidade - correcao
+ vel_esq = velocidade + correcao
+ vel_dir = max(-1000, min(1000, vel_dir))
+ vel_esq = max(-1000, min(1000, vel_esq))
+motor_direito.run(vel_dir)
+motor_esquerdo.run(vel_esq)
+ erro_medio= erro_medio + erro
+ correcao_media = correcao_media + correcao
+ n = n +1
+ passado = cronometro.time()
+
+ wait(50)
+
+ motor_direito.hold()
+ motor_esquerdo.hold()
+ erro_medio = erro_medio/n
+ correcao_media = correcao_media /n
+ print("erro = {}".format(erro_medio))
+ print("correcao = {}".format(correcao_media))
