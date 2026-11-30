@@ -1,3 +1,4 @@
+
 from pybricks.hubs import PrimeHub
 from pybricks.pupdevices import Motor
 from pybricks.parameters import Port, Direction, Stop
@@ -464,28 +465,27 @@ def main():
     escolha = hub_menu("1", "2", "3", "4", "5", "6", "7", "8", "9")
     if escolha == "1":
         mover_garra1G(140, 10000)
-        mover(48.5, 10000)
+        mover(46.8, 10000)
         mover_garra2P(-140, 10000)
-        mover(-1.5, 30000)
-        mover_garra2P (-67)
+        mover (-1.5, 30000)
+        mover_garra2P (-76, 30000)
         mover (-1.5)
-        mover_garra2P (-30)
-        mover(-10)
-        mover_garra2P(67)
-        giro(-70, 30000)
-        esperar(0.2)
-        mover(37, 30000)
-        mover_garra1G(-95, 30000)
-        mover(6, 30000)
+        mover_garra2P(-30, 50000)
+        mover (-10.5, 200)
+        mover_garra2P(67, 30000)
+        giro(-68, 30000)
+        esperar(0.1)
+        mover_garra1G(-99, 30000)
+        mover(47, 30000)
         mover_garra1G(38, 30000)
-        mover(-10, 12000)
+        mover(-12, 12000)
         mover_garra1G(40, 30000)
         giro(30,900000)
         mover(-70, 99999)
 
     elif escolha == "2":
         esperar(0.7)
-        mover(30, 30000) 
+        mover(30, 700) 
         mover(-35, 90000)
 
     elif escolha == "3":
@@ -502,9 +502,7 @@ def main():
         M2G(300, 1000)
         M2G (-35, 1000) 
         mover(-2,1000)
-        mover(-50, 10000)# sei que a velocidade para uma hora ,mas o muriliquido e bebezimho da velocidadi tão me enchendo o  saco  ai fiquei com raiva e me demito
-        giro(45, 1000)
-        mover(-40, 1000)
+        mover(-90, 10000)# sei que a velocidade para uma hora ,mas o muriliquido e bebezimho da velocidadi tão me enchendo o  saco  ai fiquei com raiva e me demito
 
     elif escolha == "4":
         M2G(-190, 1000)
@@ -517,14 +515,14 @@ def main():
         mover(-15.75)
         giro(-90, 1000)
         mover(-10)
-        mover(56, 550)
+        mover(54, 550)
         giro(-90)
-        mover(-8, 9999999)
-        mover(1)
-        mover(-3,1000000)
-        mover(8)
+        mover(-7, 500)
+        mover(2, 500)
+        mover(-5, 500)
+        mover(8, 500)
         giro(80)
-        mover_garra1G(-140, 100)
+        mover_garra1G(-150, 100)
         mover(16, 500)
         mover_garra1G(170, 99999)
         mover(-2, 500)
@@ -538,15 +536,15 @@ def main():
         giro(45)
         mover(-32)
         giro(-33)
-        mover(-25,200)
-        mover(9)
-        giro(86)
+        mover(-15,150)
+        mover(8)
+        giro(86) 
         mover(-22,500)
         mover(18,1000)
         giro(138)
         mover_garra2P(180, 1000)
-        mover(20)
-        giro(-110)
+        mover(18)
+        giro(-100)
         mover (-1, 500)
         mover_garra2P(-120,1000)
         mover(-10, 500)
@@ -565,15 +563,15 @@ def main():
         mover(50)
 
     elif escolha == "5":
-        mover_garra2P(-130, 720)
-        mover(67, 700)
-        giro(38, 200)
-        mover(8)
-        mover_garra1G(-420, 100)
-        mover_garra1G(290, 1000)
-        mover(-20)
-        giro(-50, 1000)
-        mover(-50, 1000)
+        mover_garra2P(-130, 3000)
+        mover(67, 3000)
+        giro(38, 3000)
+        mover(8, 3000)
+        mover_garra1G(-420, 3000)
+        mover_garra1G(290, 3000)
+        mover(-20, 3000)
+        giro(-50, 3000)
+        mover(-50, 3000)
 
     elif escolha == "6":
         mover_garra2P(-120, 1000)
@@ -622,5 +620,6 @@ def main():
         mover(-27)
 
     elif escolha == "9":
-        p_only(50,300)
+        p_only(10,1000)
+        Mario_music()
 main()
