@@ -190,7 +190,6 @@ def giro(angulo_alvo, velocidade_maxima=720):
         angulo_atual = hub.imu.heading()
         erro = angulo_alvo - angulo_atual
 
-        print(erro)
 
         if abs(erro) < 0.15 or cronometro_ajuste.time() > 1000:
             break
@@ -507,24 +506,25 @@ def main():
 
     elif escolha == "4":
         M2G(-190, 1000)
-        mover(75, 9999)
+        mover(79, 9999)
         giro(-70, 600)
-        mover(7.5, 800)
+        mover(7, 800)
         giro(-90, 300)
+        mover (-3, 1000)
         giro(90, 500)
         esperar(0.2)
         mover(-15.75)
         giro(-90, 1000)
-        mover(-10)
-        mover(54, 550)
+        mover(-6)
+        mover(53, 550)
         giro(-90)
         mover(-7, 500)
         mover(2, 500)
         mover(-5, 500)
         mover(8, 500)
-        giro(80)
-        mover_garra1G(-150, 100)
-        mover(16, 500)
+        giro(88)
+        mover_garra1G(-130, 100)
+        mover(19, 500)
         mover_garra1G(170, 99999)
         mover(-2, 500)
         mover_garra1G(50, 1000)
@@ -532,9 +532,9 @@ def main():
         mover_garra1G(-70, 100)
         mover(-9)
         mover_garra1G (170, 1000)
-        giro(-125)
+        giro(-145)
         mover(-27, 5000)
-        giro(45)
+        giro(65)
         mover(-32)
         giro(-33)
         mover(-15,150)
