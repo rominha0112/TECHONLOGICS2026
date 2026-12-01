@@ -72,7 +72,7 @@ def p_only(cm, velocidade=600):
    correcao_media = 0
    i = 0
    while True:
-      k = 2
+      k = 2.5
       kd = 2.2
       ki = 0.1
       ada = motor_direito.angle()
@@ -86,7 +86,6 @@ def p_only(cm, velocidade=600):
       dt = cronometro.time()/1000
       if dt == 0: dt = 0.1
       i = (i + erro) * dt
-      i = max(-100, min(100))
       correcao = (k * erro) + (kd * derivativo) + (ki * i)
       erro_anterior = erro
       vel_dir = velocidade + correcao
@@ -490,28 +489,24 @@ def main():
         mover(-35, 90000)
 
     elif escolha == "3":
-        M2G(-120, 10000)
-        p_only(74, 1000)
-        M2G(60, 10000)
-        mover(6.5,1000)
-        M2G(50, 30000)
-        mover(4,20000)
-        M2G(50)
-        mover(-1.4, 50000)
-        M2G(50, 30000)
-        mover (1,1000)
-        M2G(300, 1000)
-        M2G (-35, 1000) 
-        mover(-2,1000)
-        mover(-90, 10000)# sei que a velocidade para uma hora ,mas o muriliquido e bebezimho da velocidadi tão me enchendo o  saco  ai fiquei com raiva e me demito
-
+        M2G(28)
+        mover(77)
+        M2G(-40,999999)
+        mover(6)
+        M2G(-130,999)
+        mover(-5)
+        M2G(80)
+        mover(9)
+        M2G(-80,999)
+        mover(-90)
+        M2G(-90)
     elif escolha == "4":
         M2G(-190, 1000)
         mover(79, 9999)
         giro(-72, 600)
         mover(7, 800)
         giro(-67, 300)
-        mover (-3, 1000)
+        mover (-3, 1000)    
         giro(90, 300)
         esperar(0.1)
         mover(-16)
@@ -524,7 +519,7 @@ def main():
         mover(-5, 500)
         mover(8, 500)
         giro(85)
-        mover_garra1G(-145, 100)
+        mover_garra1G(-125, 100)
         mover(18, 500)
         mover_garra1G(170, 99999)
         mover(-2, 500)
@@ -539,7 +534,7 @@ def main():
         mover(-45)
         giro(-43)
         mover(-14,150)
-        mover(5)
+        mover(7)
         giro(90) 
         mover(-22,500)
         mover(18,1000)
@@ -547,7 +542,7 @@ def main():
         mover_garra2P(190, 1000)
         mover(19)
         giro(-98)
-        mover(-10, 500)
+        mover(-11, 500)
         mover_garra2P (-100, 1000)
         giro (65)
         mover_garra1G(-190, 1000)
@@ -621,8 +616,8 @@ def main():
         mover(-27)
 
     elif escolha == "9":
-        p_only(-50,500)
-        
+       M2G(-200,99999999)
+       M2G(200,1000)
 
 
 
