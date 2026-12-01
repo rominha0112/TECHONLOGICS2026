@@ -63,27 +63,34 @@ def mover_garra2P(graus, velocidade=1000):
 
 def p_only(cm, velocidade=600):
    cm = (cm/ CIRCUNFERENCIA_RODA) *360 
+   cronometro.reset()
    motor_direito.reset_angle(0)
    motor_esquerdo.reset_angle(0)
    erro_anterior = 0
    n = 0
    erro_medio = 0
    correcao_media = 0
+   i = 0
    while True:
-      k =0.2
-      kd = 1.1
+      k = 2
+      kd = 2.2
+      ki = 0.1
       ada = motor_direito.angle()
       aea = motor_esquerdo.angle()
 
-      erro = ada - aea
+      erro = aea - ada
       media = (ada + aea)/2
       if media >= abs(cm):
         break
       derivativo= erro - erro_anterior
-      correcao = (k * erro) + (kd * derivativo)
+      dt = cronometro.time()/1000
+      if dt == 0: dt = 0.1
+      i = (i + erro) * dt
+      i = max(-100, min(100))
+      correcao = (k * erro) + (kd * derivativo) + (ki * i)
       erro_anterior = erro
-      vel_dir = velocidade - correcao
-      vel_esq = velocidade + correcao
+      vel_dir = velocidade + correcao
+      vel_esq = velocidade - correcao
       vel_dir = max(-1000, min(1000, vel_dir))
       vel_esq = max(-1000, min(1000, vel_esq))
       motor_direito.run(vel_dir)
@@ -145,7 +152,7 @@ def giro(angulo_alvo, velocidade_maxima=720):
     esperar(0.1)
 
     KD = 0.5
-    KP = 10
+    KP = 7
 
     while True:
         angulo_atual = hub.imu.heading()
@@ -206,18 +213,12 @@ def giro(angulo_alvo, velocidade_maxima=720):
 
         wait(3)
 
-    motor_esquerdo.stop()
-    motor_direito.stop()
+    motor_esquerdo.brake()
+    motor_direito.brake()
 
     angulo_final_real = hub.imu.heading()
 
    
-
-
-# =========================================
-# NOVO GIRO PID
-# LÊ O ÂNGULO ATUAL DO IMU
-# =========================================
 
 
 
@@ -507,55 +508,54 @@ def main():
     elif escolha == "4":
         M2G(-190, 1000)
         mover(79, 9999)
-        giro(-70, 600)
+        giro(-72, 600)
         mover(7, 800)
-        giro(-90, 300)
+        giro(-67, 300)
         mover (-3, 1000)
-        giro(90, 500)
-        esperar(0.2)
-        mover(-15.75)
+        giro(90, 300)
+        esperar(0.1)
+        mover(-16)
         giro(-90, 1000)
-        mover(-6)
-        mover(53, 550)
+        mover(-6.7)
+        mover(55, 550)
         giro(-90)
         mover(-7, 500)
         mover(2, 500)
         mover(-5, 500)
         mover(8, 500)
-        giro(88)
-        mover_garra1G(-130, 100)
-        mover(19, 500)
+        giro(85)
+        mover_garra1G(-145, 100)
+        mover(18, 500)
         mover_garra1G(170, 99999)
         mover(-2, 500)
         mover_garra1G(50, 1000)
         mover(-6.5, 200)
-        mover_garra1G(-70, 100)
+        mover_garra1G(-120, 100)
         mover(-9)
-        mover_garra1G (170, 1000)
+        mover_garra1G (200, 1000)
         giro(-145)
-        mover(-27, 5000)
-        giro(65)
-        mover(-32)
-        giro(-33)
-        mover(-15,150)
-        mover(8)
-        giro(86) 
+        mover(-19, 5000)
+        giro(56)
+        mover(-45)
+        giro(-43)
+        mover(-14,150)
+        mover(5)
+        giro(90) 
         mover(-22,500)
         mover(18,1000)
         giro(138)
-        mover_garra2P(180, 1000)
-        mover(18)
-        giro(-100)
-        mover (-1, 500)
-        mover_garra2P(-120,1000)
+        mover_garra2P(190, 1000)
+        mover(19)
+        giro(-98)
         mover(-10, 500)
-        mover_garra2P (20, 1000)
-        mover (-2)
-        mover_garra2P(-160, 1000)
-        mover (7, 900)
-        giro(73, 800)
-        mover_garra1G (-180, 1000)
-        mover (25, 800)
+        mover_garra2P (-100, 1000)
+        giro (65)
+        mover_garra1G(-190, 1000)
+        mover (15, 900)
+        giro(-45)
+        mover(8)
+        mover_garra1G (80, 1000)
+        giro (5, 1000)
         mover_garra1G (90, 1000)
         giro (8, 1000)
         giro (-8, 500)
@@ -621,11 +621,9 @@ def main():
         mover(-27)
 
     elif escolha == "9":
-        p_only(10,1000)
-        Mario_music()
+        p_only(-50,500)
+        
 
-def teste():
-    giro(90)
-    giro(-90)
+
 
 main()
