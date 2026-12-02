@@ -33,7 +33,7 @@ robo = DriveBase(
 # GARRA 1
 # =========================================
 
-def mover_garra1G(graus, velocidade):
+def mover_garra1G(graus, velocidade = 1000):
     velocidade = max(-1000, min(1000, int(velocidade * 10)))
 
     garra1.run_angle(
@@ -142,12 +142,12 @@ def mover2(cm):
 # GIRO
 # =========================================
 
-def giro(angulo_alvo, velocidade_maxima=720):
+def giro(angulo_alvo, velocidade_maxima=720, ativacao_grau=True):
     cronometro.reset()
     trava_tempo.reset()
     erro_anterior = 0
-
-    hub.imu.reset_heading(0)
+    if ativacao_grau:
+        hub.imu.reset_heading(0)
     esperar(0.1)
 
     KD = 0.5
@@ -310,7 +310,7 @@ def giropivo(angulo_alvo, velocidade_max):
         correcao = (KP * erro) + (KD * derivativo)
         correcao = max(-400, min(400, correcao))
 
-        potencia_esquerda = correcao
+        potencia_direita = correcao
         motor_direito.dc(potencia_esquerda)
 
         wait(10)
@@ -497,66 +497,62 @@ def main():
         mover(-5)
         M2G(80)
         mover(9)
-        M2G(-80,999)
+        M2G(-100,999)
         mover(-90)
         M2G(-90)
     elif escolha == "4":
-        M2G(-190, 1000)
-        mover(79, 9999)
-        giro(-72, 600)
+        mover_garra1G(-600, 30000)
+        mover_garra2P(-180, 30000)
+        mover(78, 9999)
+        giro(-68, 1000)
         mover(7, 800)
-        giro(-67, 300)
+        giro(-30, 1000)
         mover (-3, 1000)    
-        giro(90, 300)
+        giro(70, 1000)
         esperar(0.1)
-        mover(-16)
+        mover(-16, 1000)
         giro(-90, 1000)
-        mover(-6.7)
-        mover(55, 550)
-        giro(-90)
-        mover(-7, 500)
-        mover(2, 500)
-        mover(-5, 500)
-        mover(8, 500)
-        giro(85)
-        mover_garra1G(-125, 100)
-        mover(18, 500)
-        mover_garra1G(170, 99999)
-        mover(-2, 500)
-        mover_garra1G(50, 1000)
-        mover(-6.5, 200)
-        mover_garra1G(-120, 100)
-        mover(-9)
-        mover_garra1G (200, 1000)
-        giro(-145)
-        mover(-19, 5000)
-        giro(56)
-        mover(-45)
-        giro(-43)
-        mover(-14,150)
-        mover(7)
-        giro(90) 
+        mover(-6.7, 1000)
+        mover(55, 600)
+        giro(-90, 1000)
+        mover(-7, 1000)
+        mover(5, 1000)
+        mover(-10, 1000)
+        mover(9, 1000)
+        giro(0, ativacao_grau=False)
+        mover_garra1G(510, 1000)
+        mover(17, 500)
+        mover_garra1G(-300, 99999)
+        mover(-9, 500)
+        mover_garra1G(300, 1000)
+        mover(-9, 1000)
+        mover_garra1G (-500, 1000)
+        giro(-145, 1000)
+        esperar(0.2)
+        mover(-25, 1000)
+        giro(56, 1000)
+        mover(-41, 1000)
+        giro(-43, 1000)
+        mover(-15,150)
+        mover(8, 1000)
+        giro(50,ativacao_grau=False) 
+        esperar (0.1)
         mover(-22,500)
         mover(18,1000)
-        giro(138)
+        giro(138, 1000)
         mover_garra2P(190, 1000)
-        mover(19)
-        giro(-98)
-        mover(-11, 500)
-        mover_garra2P (-100, 1000)
-        giro (65)
-        mover_garra1G(-190, 1000)
-        mover (15, 900)
-        giro(-45)
-        mover(8)
-        mover_garra1G (80, 1000)
-        giro (5, 1000)
-        mover_garra1G (90, 1000)
-        giro (8, 1000)
-        giro (-8, 500)
-        mover (-20)
-        giro (60)
-        mover(50)
+        mover(19, 1000)
+        giro(-98, 1000)
+        mover(-10, 600)
+        mover_garra2P (-100, 10000)
+        mover(6, 1000)
+        giro (85, 1000)
+        mover_garra1G(500, 1000)
+        mover(25,400)
+        mover_garra1G(-250, 4000)
+        mover(-8, 1000)
+        giro(-90, 1000)
+        mover(-60, 1000)
 
     elif escolha == "5":
         mover_garra2P(-130, 3000)
@@ -570,13 +566,11 @@ def main():
         mover(-50, 3000)
 
     elif escolha == "6":
-        mover_garra2P(-120, 1000)
         mover(6.7, 9999)
-        giro(-67.5, 999)
-        mover(48, 999)
-        mover_garra2P (100,200)
-        mover (6, 9999)
-        mover_garra2P(-59,50)
+        giro(-65, 999 ,ativacao_grau=False)
+        mover(55, 600)
+        mover_garra2P(-40,20)
+        giro(8)
         mover_garra2P (40,50)
         mover (-3, 1000)
         giro (8, 99999)
@@ -616,8 +610,7 @@ def main():
         mover(-27)
 
     elif escolha == "9":
-       M2G(-200,99999999)
-       M2G(200,1000)
+       giro(90,ativacao_grau=False)
 
 
 
